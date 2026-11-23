@@ -70,7 +70,7 @@ fn hide_impl() {
 fn set_impl(window: &WebviewWindow, rect: Option<IslandBlurRect>) {
     use windows_sys::Win32::Foundation::HWND;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+        SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW,
     };
 
     let Some(rect) = rect else {
@@ -317,7 +317,6 @@ fn apply_native_frost(hwnd: windows_sys::Win32::Foundation::HWND) {
 #[cfg(target_os = "windows")]
 fn apply_accent_acrylic(hwnd: windows_sys::Win32::Foundation::HWND) {
     use std::ffi::c_void;
-    use windows_sys::Win32::Foundation::BOOL;
     use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 
     #[repr(C)]
@@ -336,7 +335,7 @@ fn apply_accent_acrylic(hwnd: windows_sys::Win32::Foundation::HWND) {
     type FnSet = unsafe extern "system" fn(
         windows_sys::Win32::Foundation::HWND,
         *mut AttrData,
-    ) -> BOOL;
+    ) -> i32;
 
     // user32.dll
     const USER32: [u16; 11] = [
@@ -348,7 +347,7 @@ fn apply_accent_acrylic(hwnd: windows_sys::Win32::Foundation::HWND) {
         if module.is_null() {
             return;
         }
-        let Some(proc) = GetProcAddress(module, windows_sys::core::PCSTR(b"SetWindowCompositionAttribute\0".as_ptr())) else {
+        let Some(proc) = GetProcAddress(module, b"SetWindowCompositionAttribute\0".as_ptr()) else {
             return;
         };
         let set: FnSet = std::mem::transmute(proc);
@@ -391,7 +390,7 @@ fn windows_build() -> u32 {
         if module.is_null() {
             return 0;
         }
-        let proc = GetProcAddress(module, windows_sys::core::PCSTR(b"RtlGetVersion\0".as_ptr()));
+        let proc = GetProcAddress(module, b"RtlGetVersion\0".as_ptr());
         let Some(proc) = proc else {
             return 0;
         };
